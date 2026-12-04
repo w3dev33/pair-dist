@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.56.0] - 2026-12-04
+
+### Features
+- **Screensets** - nine global slots remember a screen layout (project, active session, split and workspace pins, current view and preview panel (files, tickets, graph, messaging, crew), supervision, section folds via the additive `state.folds` field, schema v2 reading v1). Header button shown as a neon badge when a slot is selected, popover with rename (pencil), clear and overwrite confirmation; recall with Ctrl+1 to 9 (works in a field and with the terminal focused), save with Ctrl+Shift+1 to 9 (empty slot saves at once with a toast, occupied slot shows a focused "Replace" toast). `remote:screenset` command (pair-b4f0, pair-4y7n).
+- **Script modules** - a module can be a script: added from the settings, JSON Lines parser, shell-free launcher in its own process group with bounded time and output, pinned fingerprint (module blocked if the script changes). An agent can propose one with `pair module add|set|remove|proposals|check-output`; the app reviews and approves by fingerprint, with a review window, badge and pending proposals list. The Mattermost reader goes through the same bricks (pair-f46i).
+- **Module notifications** - notification base with crew, session or no-session routing, Module card in the Crew tab (Open, Mark as seen), toasts with multiple actions, "Send to" from the Crew card and the toast, `pair journal --resolve` also acknowledges notice items (pair-162q). Mattermost defaults to Unread mode for new modules only (pair-p8ju).
+- **Tool versions** - read and display a project's tool versions (collapsible settings section, `pair versions`), latest published versions with `pair versions --check`, prepare the update of outdated dependencies (checkboxes, summary, deps ticket, Play session) (pair-n4bi).
+- **Crew** - `pair attach --replace` (atomic replacement), `pair crew status` hides a stale request answered later and shows its age, delivery receipt with the recipient's state, `pair crew relay satellite`, tmux send retries C-m, context reminder threshold below auto-compaction (23 % default, 10-80; ticket end 15 %) (pair-98ez, pair-3x34).
+- **Files** - tree sort by name or date, file and folder sizes, modification date in the viewer header (pair-me1q); home folder shown as `~` in absolute paths (pair-1sfp).
+- **Projects** - search in the left panel project list (pair-ag3g).
+- **Inputs** - automatic correction disabled by default on every input field, with a control test (pair-m02e).
+
+### Bug Fixes
+- **Dev server preview** - a filled "Preview address" field always wins over the address read from the server output; a non-local host still needs the existing host approval, and an unapproved host opens nothing (pair-5chd).
+- **Dev server preview** - the preview probe retries every second (30 s at most) while the server is still compiling, instead of staying on "The page does not answer" after a single failed attempt (pair-ap8b).
+- **Tool versions** - `node`, `npm`, `pnpm` and `yarn` are found when the app is launched from the Dock or Finder (nvm, volta, fnm and Homebrew folders, program folder put first in the command PATH), with a readable message when nothing is found, instead of every dependency showing `error` (pair-68h0).
+- **Printing** - PDF and page printing receive a `tauri::Webview`, which fixes the refusal once a child WebView preview exists (pair-m4zv, pair-fgj2).
+- **Sounds** - audio context resumed or recreated reliably, `[audio]` log (pair-4e5l).
+
+### Docs and tooling
+- Dependencies: Tauri 2.12.7, Nuxt 4.7.0, vue 3.5.46, vite 8.3.8 (pair-zoev, pair-snmw). Embedded `pair-crew` skill and `test-project.py` resynchronised with the toolkit. In-app docs EN and FR and maps updated.
+
 ## [0.55.0] - 2026-11-23
 
 ### Features
