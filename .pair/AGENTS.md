@@ -1,4 +1,4 @@
-<!-- pair-template: 0.55.0-latest dev -->
+<!-- pair-template: 0.56.0 prod -->
 # AGENTS.md — PaiR
 
 This project uses `pair` for issue tracking. Issues are stored locally in SQLite (`.pair/pair.db`).
