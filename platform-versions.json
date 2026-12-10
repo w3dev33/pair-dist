@@ -1,7 +1,7 @@
 {
-  "macOS-ARM64": "0.56.0",
+  "macOS-ARM64": "0.60.0",
   "macOS-Intel": "0.56.0",
-  "Linux-amd64": "0.56.0",
-  "Linux-arm64": "0.56.0",
+  "Linux-amd64": "0.60.0",
+  "Linux-arm64": "0.60.0",
   "Windows": "0.56.0"
 }

@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.60.0] - 2026-12-10
+
+### Features
+- **Remote (iPhone)** - answer pending questions from a phone: web page installable on the Home Screen (Vue 3 + Vite bundle, EN and FR), pairing by QR code or link, device registry with revocation, answers signed by a non-extractable key unlocked by Face ID (passkey), optional Tailscale direct mode, end-to-end encrypted envelope, server on a shared PHP host (MySQL 5.1 compatible, additive schema migrations, deposit chain `scripts/remote-deploy.py` over FTPS/HTTPS only, page integrity check against an embedded manifest that suspends the remote when it differs, self-lifting suspension). Images in questions (thumbnails encrypted per file), reminders and notifications, "Not applicable" and "Dismiss without answering", choice plus comment answers, on/off button in the footer, section "Phone access" in the settings with QR code and device list (pair-4yqp and children).
+- **Remote page UX** - one question at a time with finger-following slide, arrows, dots and counter, fixed card header (project then session name), optimistic send feedback (Sent then Read), failure alert with View and Retry, single and multiple choice as radio and checkbox, green Send when ready, linked ticket line with status badge, full-height layout and plain backgrounds (pair-4yqp.51, .53, pair-d08y, pair-d08y.1).
+- **Crew with Codex and Vibe** - `pair crew new --agent`, `pair session open --agent codex|vibe`, lead and satellites by agent family, context read from the Codex rollout and the Vibe screen footer, role reminder hook for Codex, unknown context shown as `n/a manual relay`, agent logo in the session lists and pane headers, Codex usage quota in the footer (pair-apqe, pair-zur9).
+- **Crew contract** - three blocks (common, lead, satellite) deployed as three files, role extraction tolerant of the old format, each member re-reads its contract at launch, after a `/clear` and after a lead relay, context thresholds on a 400 k window (60 % mid-ticket, 40 % end of ticket), `/clear` detection in seconds from the tmux screen (pair-zur9, pair-q9wg).
+- **Crew round and counters** - soft cost alert (`crew_round_cost_usd`, 0 disables), noise counter `MSGS` per satellite and ticket in `pair crew status`, the round flags a relayed satellite that did not resume and a crew fully stopped with open work (pair-r492.1).
+- **Setup** - `pair setup` checks then updates what PaiR keeps outside a project (skills, scripts, agent hooks), agent detection and an in-app check, absent agents greyed in "New crew" (pair-apqe).
+- **Journal** - exact filter by ticket `pair journal --ticket <id>` and a button in the ticket detail that opens the journal on it.
+- **Inbox** - durable queue of undelivered messages, re-read when the mod reloads, `pair inbox` options.
+
+### Bug Fixes
+- **Security** - silent re-pairing requires a signature proof of the certificate, bounded handshake and per-IP limiter, advertised address validated and signed, received message length bounded, GitLab token bound to its host (https only).
+- **Messaging** - abandoned messages of an idle session are delivered again with a single submit, a second receiver is refused while another live process holds the session.
+- **Hooks and CLI** - text truncation stops at a character boundary (no panic on accents or arrows), `PAIR_CHANNEL=dev` deduced from the dev socket, `PAIR_TERMINAL` set from the first shell.
+- **Cables** - fall back to the session index when enumeration is empty.
+
+### Docs and tooling
+- Docs EN and FR for the crew contract, remote, `pair setup`, the round and the CLI. Embedded skills resynchronised with the toolkit. Website redirects http to https. Page and manifest of the remote regenerated.
+
 ## [0.56.0] - 2026-12-04
 
 ### Features
