@@ -26,9 +26,9 @@ The name says it all: **PaiR**, the human and the AI working side by side.
 
 ## Installation
 
-PaiR is offered for Apple Silicon Macs, for now:
+Download PaiR for macOS (Apple Silicon), Linux and Windows:
 
-[![Download PaiR](https://img.shields.io/badge/Download_PaiR-macOS_Apple_Silicon-28a745?style=for-the-badge&logo=download&logoColor=white)](https://pair.w3dev.fr)
+[![Download PaiR](https://img.shields.io/badge/Download_PaiR-macOS_·_Linux_·_Windows-28a745?style=for-the-badge&logo=download&logoColor=white)](https://pair.w3dev.fr)
 
 The `pair` CLI is bundled with the app and made available in your terminal during installation.
 
@@ -74,7 +74,7 @@ The `pair` CLI is bundled with the app and made available in your terminal durin
 - **GitHub and GitLab import**: bring remote issues into PaiR (one-way, PaiR never writes back)
 - **AI text transform**: reformulate, translate or summarize any text field
 - **Takes care of you**: a Pomodoro timer for focused work cycles with regular breaks
-- **For Apple Silicon Macs**, in English and French, with four themes
+- **macOS (Apple Silicon), Linux and Windows**, in English and French, with four themes. On Windows there are no crews, no messaging between agents, no live tracking or agent alerts, and no pair-mux
 
 ## For AI agents
 
