@@ -4,7 +4,7 @@
 
 PaiR is your second brain as a developer: a desktop app and a CLI that keep your issues, their links, the journal of your work and your git history in one place, right inside your project.
 
-Your AI agents use the `pair` CLI to create, update and close issues while you watch, live, in the app's integrated terminals. Everything stays on your machine: no account, no cloud, no telemetry.
+Your AI agents use the `pair` CLI to create, update and close issues while you watch, live, in the app's integrated terminals. Your issues stay on your machine: no account, no telemetry. Data leaves it only through what you use (network peers, iPhone access, the chat and AI text transform, your AI agents, GitHub or GitLab).
 
 ## Why PaiR?
 
@@ -26,9 +26,9 @@ The name says it all: **PaiR**, the human and the AI working side by side.
 
 ## Installation
 
-Download PaiR for macOS, Linux and Windows:
+PaiR is offered for Apple Silicon Macs, for now:
 
-[![Download PaiR](https://img.shields.io/badge/Download_PaiR-macOS_·_Linux_·_Windows-28a745?style=for-the-badge&logo=download&logoColor=white)](https://pair.w3dev.fr)
+[![Download PaiR](https://img.shields.io/badge/Download_PaiR-macOS_Apple_Silicon-28a745?style=for-the-badge&logo=download&logoColor=white)](https://pair.w3dev.fr)
 
 The `pair` CLI is bundled with the app and made available in your terminal during installation.
 
@@ -47,15 +47,15 @@ The `pair` CLI is bundled with the app and made available in your terminal durin
 - **Full-text search** across titles, descriptions, notes, comments and labels
 
 ### Integrated terminal
-- **Launch an agent from an issue**: click Play, PaiR opens a terminal tab and starts Claude Code on the issue
+- **Launch an agent from an issue**: click Play, PaiR opens a terminal tab and starts Claude Code on the issue (Mistral Vibe, Codex and others run in PaiR terminals too)
 - **Several sessions side by side**: tabs, split view and a cross-project workspace
-- **Your choice of runtime**: built-in terminal, tmux (sessions survive restarts, join them from any terminal with `tmux attach`) or herdr
-- **Attention alerts**: when an agent needs you, its tab turns red with a sound, so you come back at the right moment
+- **Your choice of runtime**: pair-mux by default on a new install (sessions keep running when you quit PaiR, join them with `pair mux attach`), built-in terminal, tmux or herdr
+- **Attention alerts**: when Claude Code or Codex waits for your permission, the dot on its tab turns red. Outside a crew, a sound plays, and with Mistral Vibe it tells you the turn is over
 
 ### Working with AI agents
 - **The CLI**: any agent that can run a command drives PaiR through `pair`
-- **Hooks**: Claude Code and Codex also report their activity live (events panel, sounds, session states), without having to think about it
-- **A ready-made harness**: slash commands for Claude Code to create, run, review, commit and close an issue, plus a quality audit. The Python scripts behind them work with any agent (requires Python)
+- **Hooks**: Claude Code, Mistral Vibe and Codex also report their activity live (events panel, sounds, session states), without having to think about it
+- **A ready-made harness**: how to create, run, review, commit and close an issue, plus a quality audit, ready in every project with their Python scripts (requires Python). Claude Code can also get them as slash commands. The harness is most complete with Claude Code and Mistral Vibe
 - **Your own words**: write or dictate your request in natural language, the agent turns it into a precise issue
 
 ### Agents that talk to each other
@@ -74,11 +74,11 @@ The `pair` CLI is bundled with the app and made available in your terminal durin
 - **GitHub and GitLab import**: bring remote issues into PaiR (one-way, PaiR never writes back)
 - **AI text transform**: reformulate, translate or summarize any text field
 - **Takes care of you**: a Pomodoro timer for focused work cycles with regular breaks
-- **macOS, Linux and Windows**, in English and French, with four themes
+- **For Apple Silicon Macs**, in English and French, with four themes
 
 ## For AI agents
 
-PaiR is designed to be driven by AI coding agents (Claude Code, Codex and others), and the app reflects every change they make, live.
+PaiR is designed to be driven by AI coding agents (Claude Code, Mistral Vibe, Codex and others), and the app reflects every change they make, live.
 
 There is nothing to set up by hand: open your project in PaiR, and it generates a `.pair/AGENTS.md`. On first contact, your agent reads it, offers to install its hooks and PaiR's slash commands, and follows the issue workflow from then on. The full CLI reference lives in that file.
 
@@ -90,7 +90,7 @@ Beads compatibility was removed in v0.40: PaiR now stands entirely on its own en
 
 ## Links
 
-- [Changelog](https://github.com/w3dev33/pair-dist/blob/main/CHANGELOG.md)
+- [Changelog](https://pair.w3dev.fr/changelog)
 - [Website](https://pair.w3dev.fr)
 - [Beads Task-Issue Tracker](https://github.com/w3dev33/beads-task-issue-tracker) (previous version)
 - [Beads (original project)](https://github.com/steveyegge/beads)
@@ -98,8 +98,8 @@ Beads compatibility was removed in v0.40: PaiR now stands entirely on its own en
 
 ## Disclaimer
 
-PaiR is free to use. The software is provided as-is, with no warranty. Your data stays local, in your project directory, but as with any tool, regular backups are your responsibility. See [LICENSE](LICENSE) for details.
+PaiR is free to use. The software is provided as-is, with no warranty. Your data stays local, in your project directory, but as with any tool, regular backups are your responsibility.
 
 ## License
 
-[MIT](LICENSE), Laurent Chapin
+MIT, Laurent Chapin

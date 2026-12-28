@@ -1,4 +1,4 @@
-<!-- pair-template: 0.56.0-latest dev -->
+<!-- pair-template: 0.61.0 dev -->
 # AGENTS.md — PaiR
 
 This project uses `pair` for issue tracking. Issues are stored locally in SQLite (`.pair/pair.db`).
@@ -14,7 +14,7 @@ and apply the parts that name your host.
 Check if PaiR notification hooks are installed. They enable real-time observation in PaiR: sound alerts, visual indicators, and AI activity tracking. **Hooks are host-specific** — set up the ones for your host:
 
 - **Claude Code**: **at every session start, not only the first one**, run `pair hook --install --claude --global --dry-run`. It lists what is already recognized (`Already recognized:`) and what would be added (`Would add:`), and writes nothing. When it says `Would add: nothing`, you are done, say nothing. Otherwise show the list to the user and, **only after they agree** (`~/.claude/settings.json` is their own global configuration), run `pair hook --install --claude --global`. It adds the PaiR hooks that are missing: the eight `pair notify --hook` events (SessionStart, PreToolUse, PostToolUse, Notification, Stop, SubagentStop, UserPromptSubmit, PreCompact), plus two entries for PaiR's own scripts, a reminder at every prompt (`inject-pair-messaging.py`, UserPromptSubmit) and a guard before each shell command (`guard-pair.sh`, PreToolUse on Bash). The two scripts live in `~/.pair/hooks/`, a folder PaiR fills itself at every app start and at every install, without asking. The command leaves every existing entry untouched, does not add an entry that already runs the same script (same file name, whatever its folder), edits the file in place (key order and indentation kept, a link to the user's toolkit stays a link), keeps a copy `settings.json.pair-backup` beside the real file before the first write, refuses a read-only file, and does not write the two script entries on Windows, skips an event already served by the project's `.claude/settings.json`, and writes nothing if the file is not valid JSON. A partial install (e.g. no SessionStart) is how the Play button ends up waiting for the first tool call before delivering its topic. If the command reports added hooks, tell the user to restart Claude Code so they load. The full configuration it writes is in the "Claude Code hooks configuration" section below.
-- **Codex (OpenAI)**: **at every session start**, run `pair setup --check` (read-only): the `hooks:` line under `codex:` says `up to date`, `missing: hooks.json`, `unreadable` (left untouched, the user repairs it) or `skipped`. When up to date, say nothing. Otherwise show it to the user and, **only after they agree** (`~/.codex/hooks.json` is their own configuration), run `pair hook --install --global` (MERGES into `~/.codex/hooks.json`, preserving any hooks you already configured, and calls the stable `pair hook <Event>`). Global is the one-time setup that applies to **every** project — it mirrors Claude's global `~/.claude`, so you never drop a `.codex/` in each repo (each hook resolves its project from the cwd). Use `pair hook --install` (no `--global`) only for a project-specific override. Then open Codex's `/hooks` and mark them trusted — unapproved hooks are ignored, and a running session only picks them up after a restart. In CI, start Codex with `--dangerously-bypass-hook-trust`.
+- **Codex (OpenAI)**: **at every session start**, run `pair setup --check` (read-only): the `hooks:` line under `codex:` says `up to date`, `missing: hooks.json`, `unreadable` (left untouched, the user repairs it) or `skipped`. When up to date, say nothing. Otherwise show it to the user and, **only after they agree** (`~/.codex/hooks.json` is their own configuration), run `pair hook --install --global` (MERGES into `~/.codex/hooks.json`, preserving any hooks you already configured, and calls the stable `pair hook <Event>`, plus, except on Windows, a guard before each shell command, `guard-pair.sh` on `PreToolUse`). Global is the one-time setup that applies to **every** project — it mirrors Claude's global `~/.claude`, so you never drop a `.codex/` in each repo (each hook resolves its project from the cwd). Use `pair hook --install` (no `--global`) only for a project-specific override. Then open Codex's `/hooks` and mark them trusted — unapproved hooks are ignored, and a running session only picks them up after a restart. In CI, start Codex with `--dangerously-bypass-hook-trust`.
   **Codex identity in PaiR tabs**: since Codex 0.157, every `codex` joins one shared app-server daemon, and the commands it runs keep the `PAIR_TERMINAL` of the tab that started the daemon, so every Codex tab reports the first tab's identity (cables and replies go to the wrong session). Check whether the user's `~/.zshrc` defines a `codex` function; if not, offer to add this one (one-time, harmless outside PaiR and when the daemon is off):
 
 ```zsh
@@ -181,8 +181,8 @@ Started from the lead with `/pair-crew start <goal>`, in a session opened for th
 
 If you received a crew contract, it overrides the default confirmations:
 - Questions go to the lead (`pair journal "…" --push attente --to "<lead>"`), never to the user.
-- Audit, fix, commit, continue: no permission asked to audit or commit. At most 3 audit-fix cycles per batch, then report to the lead and move on.
-- Never push, never ask about pushing: the user pushes.
+- Audit, fix, commit, continue: no permission asked to audit or commit. At most 3 audit-fix cycles per batch. After a 3rd FAIL: no commit of the batch, report to the lead, who decides. Never start the next batch before the current verdict is applied.
+- Never push, never ask about pushing: only the lead pushes, and only on the user's explicit order.
 - Stay in your zone (your files, your test resources). Long-lived services belong to the lead.
 - When waiting or idle, end your message with an « En attente : » block (what, from whom, what next).
 - Context: at the end of a ticket above the crew threshold, run `/pair-continue-task`, send « prête : <file> » to the lead and stop. The lead clears and resumes you.
@@ -200,7 +200,7 @@ The model goes with the task: the lead runs on Sonnet, coders start on Haiku and
 
 - **If your session has cables (`pair cable list`):** run `pair journal --from <prefix> --since 2h` for each cabled project as a final coherence check before closing
 - Add a summary comment: `pair comments add <id> "Done: what was implemented"`
-- Close the issue: `pair close <id>`
+- Close the issue: with the `/pair-close-issue` skill if your agent has it, otherwise `pair close <id>`
 - Reference the issue ID in your commit message
 
 ### Closing a parent issue — children inventory (mandatory)
@@ -641,6 +641,8 @@ pair journal --from my-frontend      # Read another project's journal (read-only
 pair journal --export                   # Export to .pair/journal.jsonl
 ```
 
+`pair chat --last 20` (and `--json`) reads this week's conversation the person had with the app chat: read only, this computer only, erased every Monday. Look there when they refer to something they asked "the chat".
+
 The journal is **auto-populated** on every `pair create`, `pair close`, `pair comments add`, `pair update` (status changes → `status_changed`), `pair attach` (`attachment_added`), and `pair detach` (`attachment_removed`). Manual entries are for decisions, milestones, and notes.
 
 **Cross-session push** (`--push`): delivers the journal entry in real-time to a **cabled** recipient (named with `--to`) via tmux send-keys. Types: `info` (FYI), `attente` (waiting for the recipient), `action` (instruction to act). `--to` is required; a recipient that isn't cabled yet is cabled on the fly. A push prints a message id and only proves the text was DEPOSITED; `pair inbox --status <id>` tells whether the recipient READ it (receipt written by the PaiR plugin; an agent without the plugin never acknowledges). `pair journal --revoke <entry number|message id>` takes back a message you sent that is still unread (removed from the inbox, never delivered); already read, it fails and says so: a second message never cancels the first, revoke it then give the order again once. Without `--push`, the entry is written to the journal only. Cables are created with `pair cable add` or by dragging sessions together in the graph view. The delivered line is wrapped with **your session** as sender (`<pair-message from="<your-session>" level="<type>">…</pair-message>`) so the recipient can answer you precisely — see "Receiving a push" below for the reply flow.
@@ -668,7 +670,7 @@ Recognise these intents (the user may phrase them in English, French, or any oth
 | "tell everyone on project P …" | `pair journal --push info "…" --to P` |
 | "tell X and Y …" | `pair journal --push info "…" --to X --to Y` |
 | "hand a **job** to a session" (lead) | `pair journal --push action "…" --to "<session>" --task "short title"`: the title (80 characters) is what the crew view shows under that session while it works; a follow-up order without `--task` does not replace it. Add `--ticket <id>` (sender in an active crew, one id) to move that ticket from open to in_progress with the order and attach it to the crew: it is the only way an order attaches a ticket, an id written in the text or in `--task` attaches nothing |
-| "ask the **person** a question" (not another session; a crew satellite never uses `pair ask`, the CLI refuses it: it asks its lead with `pair journal "…" --push attente --to "<lead>"`) | `pair ask "…" [--option A --option B [--multiple]] [--context "1-3 lines: what you were doing"] [--ticket <id>] [--replaces <n>]`: `--ticket` names the ticket the question is about (unknown id = error, nothing written), `--replaces <n>` rewords your own pending question #n (closes it, inherits its ticket; the person's Rephrase button asks you for it: rewrite `--context` first, keep the same number and order of choices); shows in the Crew tab, with your session and ticket, the answer comes back as a message, do not wait in a loop; the answer `(sans objet)` (exact text) means the person has nothing to say |
+| "ask the **person** a question" (not another session; a crew satellite never uses `pair ask`, the CLI refuses it: it asks its lead with `pair journal "…" --push attente --to "<lead>"`) | `pair ask "…" [--option A --option B [--multiple]] [--context "1-3 lines: what you were doing"] [--ticket <id>] [--replaces <n>] [--option-file <n>=.temp/x.png]`: `--option-file` says that a file of `.temp/` illustrates choice number n (from 1), `--ticket` names the ticket the question is about (unknown id = error, nothing written), `--replaces <n>` rewords your own pending question #n (closes it, inherits its ticket; the person's Rephrase button asks you for it: rewrite `--context` first, keep the same number and order of choices); shows in the Crew tab, with your session and ticket, the answer comes back as a message, do not wait in a loop; the answer `(sans objet)` (exact text) means the person has nothing to say |
 | "message a project that has **no live session** / open one there and tell it …" | `pair journal --push info "…" --to P --auto-open` (creates **and** cables) |
 | "log that …" / "write in your journal that …" / "note that …" | `pair journal "…" --tags status` (no push) |
 | "tell the **network / remote** session X of peer Y …" / "send to X on Y …" | `pair journal --push info "…" --to X --peer Y` |
@@ -793,6 +795,10 @@ Use `pair whoami` if you need to know or state which session you are (id, name,
 project, runtime, and the ticket this session last put in progress); it works
 even when the shell has no `PAIR_TERMINAL`/`$TMUX`.
 
+### `journal --purge` : retention purge of the journal
+
+`pair journal --purge` previews (writes nothing), `--apply` opens the confirmation in the PaiR app (nothing is deleted without the person's click, refused when the app is closed). Once confirmed, entries older than 30 days with no lasting value are deleted, the rest is archived under `.pair/journal-archive/` when the journal still weighs more than 10 MB. The purge deletes for good: show the person the preview first. Refused to a crew satellite, and to an unidentified session while a crew of the project has satellites. A journal message that records a decision gets the tag `decision` (`--tags decision`), which keeps it from being deleted. `pair journal --archives` also reads the archived entries.
+
 ### `cable` — Wire your session to another one
 
 ```bash
@@ -830,7 +836,7 @@ pair crew status [<crewId>] --tickets   # One line per ticket the crew follows: 
 pair crew verdict <id> PASS|FAIL ["summary"] [--report <file>]   # Member: record the audit verdict of a ticket (`crew:audit` entry `Audit <id> : PASS|FAIL`, read by the Audited column) and send it to the lead
 pair crew exception <id> "<reason>"   # Member: record an exception to the audit cycle (who decided, finding, control replayed); never read as a verdict, sent to the lead
 pair crew relay request <satellite> --file <file> | cancel   # Lead: record (or cancel) the ONE relay request of the crew; write the resume file first
-pair crew relay run             # Named satellite: carry out the relay (checks the request, the lead at rest, its input line empty; then /clear, wait for 0 %, resume order). Never type into the lead's session yourself
+pair crew relay run             # Named satellite: carry out the relay (checks the request, the lead at rest, its input line empty; then /clear, wait for a fresh context (under 40 % or dropped by more than half, never 0), resume order). Never type into the lead's session yourself
 pair crew list                  # Every crew of this app (the dev app and the installed app keep separate lists)
 pair crew end [<crewId>]        # Lead: a crew ends only on the person's decision. This prints the inventory (tickets in progress, satellites alive, questions without an answer, tickets created during the crew and not closed), puts the end question to the person and is REFUSED; wait for the answer. With an id: an orphan crew of this project (its lead is gone), ended on the answer to the orphan question
 pair crew end --decision <n>    # Lead: end the crew once the person answered "Terminer" to end question <n> in the app (never answer it yourself: a CLI answer does not count). Closes the satellites still alive first, refuses while one is left; a crew that handled nothing is removed
@@ -867,6 +873,7 @@ an agent is deliberate: never a silent side effect.
 
 ```bash
 pair session list                                         # live routable sessions (name, project, runtime)
+pair session screen <id|name>                             # what the session shows right now, read only (tmux and pair-mux)
 pair session close "test-suite-project 1"         # DETACH: the tmux/herdr session persists
 pair session close <id|name> --kill                       # KILL: destroy the tmux/herdr server too
 pair session kill <id|name>                               # alias for `close --kill`
@@ -980,7 +987,7 @@ When you read another project's journal with `--from`, PaiR remembers the last e
 This gives both agents (and the human) a traceable chain of decisions across projects.
 
 ### Rules
-- **Never** run `pair cable add` or `pair cable rm` without the user's explicit request — cables are deliberate decisions.
+- **Never** run `pair cable add` or `pair cable rm` on your own initiative — cables are deliberate decisions. A cable that a command creates by itself (`journal --push --to`, `--auto-open`, `crew add`) is expected.
 - **Never** write in another project's journal — cross-project access is **read-only**. You write in your own journal, tagged with the other project's prefix.
 - **Never** spam the journal — if it doesn't cross the project boundary, it doesn't belong here.
 
@@ -1061,7 +1068,7 @@ pair show <id>                                       # Read full context
 pair update <id> -s in_progress                      # Signal you're working on it
 # ... do the work ...
 pair comments add <id> "Done: implemented X, Y, Z"  # Summarize what was done
-pair close <id>                                      # Close when complete
+pair close <id>                                      # Close when complete (or the /pair-close-issue skill if available)
 ```
 
 ### Report issues discovered during work
