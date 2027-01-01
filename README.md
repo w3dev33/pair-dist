@@ -4,7 +4,7 @@
 
 PaiR is your second brain as a developer: a desktop app and a CLI that keep your issues, their links, the journal of your work and your git history in one place, right inside your project.
 
-Your AI agents use the `pair` CLI to create, update and close issues while you watch, live, in the app's integrated terminals. Your issues stay on your machine: no account, no telemetry. Data leaves it only through what you use (network peers, iPhone access, the chat and AI text transform, your AI agents, GitHub or GitLab).
+Your AI agents use the `pair` CLI to create, update and close issues while you watch, live, in the app's integrated terminals. Your issues stay on your machine: no account, no telemetry. Data leaves it only through what you use (network peers, iPhone access, the chat and AI text transform, your AI agents, GitHub or GitLab, the feedback you choose to send).
 
 ## Why PaiR?
 

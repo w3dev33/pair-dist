@@ -1,4 +1,4 @@
-<!-- pair-template: 0.61.0 dev -->
+<!-- pair-template: 0.63.0 dev -->
 # AGENTS.md — PaiR
 
 This project uses `pair` for issue tracking. Issues are stored locally in SQLite (`.pair/pair.db`).
@@ -835,7 +835,7 @@ pair crew status [<crewId>]     # One line per live session: role, model, idle t
 pair crew status [<crewId>] --tickets   # One line per ticket the crew follows: status, the six steps with their times, audit passes (--json for a script)
 pair crew verdict <id> PASS|FAIL ["summary"] [--report <file>]   # Member: record the audit verdict of a ticket (`crew:audit` entry `Audit <id> : PASS|FAIL`, read by the Audited column) and send it to the lead
 pair crew exception <id> "<reason>"   # Member: record an exception to the audit cycle (who decided, finding, control replayed); never read as a verdict, sent to the lead
-pair crew relay request <satellite> --file <file> | cancel   # Lead: record (or cancel) the ONE relay request of the crew; write the resume file first
+pair crew relay request <satellite> --file <file> | cancel   # Lead: record (or cancel) the ONE relay request of the crew (satellite of the crew's project only); write the resume file first
 pair crew relay run             # Named satellite: carry out the relay (checks the request, the lead at rest, its input line empty; then /clear, wait for a fresh context (under 40 % or dropped by more than half, never 0), resume order). Never type into the lead's session yourself
 pair crew list                  # Every crew of this app (the dev app and the installed app keep separate lists)
 pair crew end [<crewId>]        # Lead: a crew ends only on the person's decision. This prints the inventory (tickets in progress, satellites alive, questions without an answer, tickets created during the crew and not closed), puts the end question to the person and is REFUSED; wait for the answer. With an id: an orphan crew of this project (its lead is gone), ended on the answer to the orphan question
